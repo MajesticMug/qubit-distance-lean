@@ -33,6 +33,11 @@ extracted source release. Allow network access for the first command
 to fetch the pinned dependencies. Lean 4.33.0 and the mathlib commit
 are fixed in the project files. Leave the pins unchanged.
 
+On Windows, extract or clone the project into a short path such as
+`C:\work\qubit`. In a deeply nested directory, the mathlib cache
+extractor can report “The system cannot find the path specified”
+even when the downloaded files are present.
+
 ```sh
 cd lean/copositive
 lake exe cache get
