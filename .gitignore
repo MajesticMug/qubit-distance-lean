@@ -1,0 +1,13 @@
+.lake/
+/lean/copositive/evidence/
+*.olean
+*.ilean
+*.trace
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+/papers/10-quantum-distance/source/main.pdf

@@ -1,0 +1,1078 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\definecolor{refblue}{RGB}{19,68,112}
+\usepackage[colorlinks=true,allcolors=refblue]{hyperref}
+\usepackage{url}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Relative distance of exact qubit codes}
+\fancyhead[R]{\small Javier Capello \enspace$\cdot$\enspace Preprint}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem*{finitetheorem}{Finite-length theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Res}{Res}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\hc}{\mathcal H}
+\newcommand{\KL}{\mathcal D}
+\newcommand{\del}{\delta}
+\newcommand{\tn}{t_\lambda}
+\newcommand{\rcrit}{r_\lambda}
+\newcommand{\xc}{u_\lambda}
+\newcommand{\dc}{0.30157254215770082444752}
+\newcommand{\bmax}{b_*}
+\newcommand{\Vol}{V}
+\newcommand{\pin}[1]{\texttt{#1}}
+\hypersetup{pdftitle={A Lean proof of two distance bounds for exact qubit codes},
+  pdfauthor={Javier Capello},pdfsubject={Quantum error detection. AI-developed mathematics. Preprint.}}
+\title{\vspace{-2.1em}A Lean proof of two distance bounds\\for exact qubit codes}
+\author{Javier Capello\\\small Project lead and corresponding editor}
+\date{\small 27 December 2026 \enspace$\cdot$\enspace Preprint \enspace$\cdot$\enspace Not peer reviewed\\[.5em]
+AI agents developed the mathematics, wrote the programs and Lean proofs,\\
+and drafted this manuscript under the author's direction.}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{abstract}
+We prove two upper bounds on the distance $d$ of an exact code of
+$N$ qubits with complex dimension at least two. First, $d/N<0.3168$
+for every $N\ge409\,600\,000$. A finite Fourier argument gives this
+strict improvement on the asymptotic bound of Rains without using the
+shadow inequality. Second, along any sequence with $N\to\infty$,
+the limit superior of $d/N$ is at most $\dc$.
+This rational number lies inside the interval reported by Ruiyang Chen
+for the limiting value of the real shadow linear program at subexponential
+dimension. Our proof constructs dual tests by deforming a coefficient
+identity and combining finitely many concentration windows. Lean verifies
+both bounds from the Pauli detection condition, including the arithmetic
+of the contour estimates. The results allow degeneracy, nonadditivity
+and a single encoded qubit.
+\end{abstract}
+
+\section{The distance bounds}\label{sec:intro}
+
+How large can the relative distance of a quantum code be if it need
+only encode one qubit? Let $V:\C^L\to(\C^2)^{\otimes N}$ be an isometry
+with $L\ge2$. The code detects $W$ if $V^*WV$ is scalar.
+Its distance is the least number of nonidentity factors in a Pauli
+product it fails to detect. Such a product exists since the Pauli
+products span the full matrix algebra. With $P=VV^*$, detection is
+equivalent to $PWP$ being a scalar multiple of $P$.
+Throughout, $N,L,d$ are natural numbers, $N>0$, and $d$ may be
+any guaranteed distance, so all Pauli products of weight less than
+$d$ are detected.
+
+\phantomsection\label{th:finite}
+\begin{finitetheorem}
+For every such code,
+\[
+ N\ge409\,600\,000\qquad\Longrightarrow\qquad
+ \frac dN<\beta:=0.3168 .
+\]
+\end{finitetheorem}
+
+This alone rules out equality in the bound $\bmax=(3-\sqrt3)/4$
+of Rains \cite[Theorem~5.6, (5.45)]{asymptotic}, since
+$(3-4\beta)^2>3$ and $3-4\beta>0$. The question in \cite{zoo}
+allows $L=2$ at every length. An upper bound of zero on the
+asymptotic rate still permits this case. See, for example, the rate
+bound of Zhang and Chen \cite[Supplement, Eq.~(62) and the paragraph following it]{zc}.
+
+\begin{theorem}[Asymptotic bound]\label{th:main}
+If $N_j\to\infty$ and $V_j$ are codes as above with dimensions
+$L_j\ge2$ and guaranteed distances $d_j$, then
+\[
+ \limsup_{j\to\infty}\frac{d_j}{N_j}\le
+ \del:=\frac{30157254215770082444752}{10^{23}}=\dc .
+\]
+\end{theorem}
+
+For every $\gamma>\del$, the proof gives $d/N<\gamma$ at all
+sufficiently large lengths, uniformly in $L$. We give no explicit
+length threshold for this sharper conclusion. All finite decimals in
+definitions and inequalities denote rationals.
+
+\paragraph{Related results.}
+Chen \cite[Theorems~1.1 and~1.2]{chen} gives an upper bound for
+the same code class and reports a matching lower bound for the real
+shadow linear program when $\log L=o(N)$. He expresses his constant
+$\delta_{\rm C}$ as a boundary derivative. His Appendix~A places it in
+\[
+ 0.30157254215769 < \delta_{\rm C} < 0.30157254215771 .
+\]
+Our rational $\del$ is inside this interval. We claim neither a strict
+improvement on $\delta_{\rm C}$ nor equality with it. Chen's
+\href{https://github.com/Crykkkk/math/blob/7b34b56ed27e7d1f4df9b9f696eb9d47e3d701e8/lean/README.md}{Lean companion}
+specifies the analytic steps left to the manuscript. Here the
+formal proof includes the analytic estimates and the passage to the
+limit. It supplies an upper bound only.
+
+Other approaches also exclude the Rains endpoint. Gu reports the
+bounds $\limsup d/N<0.316985$ \cite{gu} and
+$d\le0.3163567009N+O(1)$ \cite{gu2}. Yu and Qian \cite{yu}
+report $\limsup d/N<0.316099683371$. The point of our simpler
+result is the explicit cutoff and its short proof. Neither of our
+results supplies a matching family of codes.
+
+\paragraph{Two routes through the proof.}
+For the finite-length theorem, read Section~\ref{sec:codes} and then
+Section~\ref{sec:far} through \eqref{eq:marginfar}. A single nonnegative
+Fourier test suffices. For Theorem~\ref{th:main}, the shadow inequality
+allows a second test. A coefficient identity gives a simple bound with
+leading term $N/3$. Its undeformed coefficients, after multiplication by
+layer sizes, concentrate near $\bmax N$. We insert a length-dependent
+exponential into that identity. This preserves its exact cancellation
+and moves the concentration point down to $\del N$. A test built at
+just one point has no useful sign in its remote tail. We combine a
+finite collection of such tests with the finite-length construction.
+Section~\ref{sec:combine} proves the combination rule before the
+estimates on individual tests.
+
+\paragraph{Reproducibility.}
+The \href{https://github.com/MajesticMug/qubit-distance-lean/tree/v1.0.0}{versioned proof and companion}
+include the Lean sources, a map from the statements below to the formal
+declarations, and two arithmetic checks of the signs in
+Lemma~\ref{lem:finite}. Neither program is needed to check the Lean proof.
+
+\section{Codes, shadows and dual tests}\label{sec:codes}
+
+At length $n$ label the Pauli products, modulo phases, by words
+$x\in\{0,1,2,3\}^n$. Write $|x|$ for the weight and $W_x$ for the
+product, using $I,X,Z,XZ$ on one site. Let $\chi(x,y)$ be their
+commutation sign. It is the product of one-site signs, negative exactly
+for distinct nonzero letters at that site. In particular $\chi$ is
+a symmetric character pairing for the group $(\mathbb F_2^2)^n$.
+Use ordinary sums over words and the three operators
+\[
+ (Uf)(x)=2^{-n}\sum_y\chi(x,y)f(y),\qquad
+ (Tf)(x)=(-1)^{|x|}f(x),\qquad J=UTU.
+\]
+All three are self-adjoint involutions. Further, $J=(-1)^n TUT$.
+These assertions follow by tensoring the one-site identities
+$U^2=I$ and $UTU=-TUT$, obtained by multiplication of the four by
+four matrices. A radial function has value $f_i$ \emph{per word} at
+weight $i$, so its mass there is $v_i^{(n)} f_i$ with
+$v_i^{(n)}=3^i\binom ni$. We omit the superscript when unambiguous.
+
+\begin{lemma}\label{lem:code}
+A code as in Theorem~\ref{th:main}, of length $N$, supplies a real
+function $z$ on words of that length with
+\begin{equation}\label{eq:primal}
+ z\ge0,\quad z(x)=0\ \ (|x|<d),\quad
+ Uz+z/L\ge0,\quad (Uz+z/L)(0)>0,\quad Jz\ge0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In the notation of Shor and Laflamme \cite{sl} and Rains
+\cite[Theorem~10]{shadow}, use the normalized per-word quantities
+\[
+ C_y=V^*W_yV,\quad a(y)=L^{-2}|\Tr C_y|^2,\quad
+ b(y)=L^{-1}\Tr(C_y^*C_y).
+\]
+Cauchy--Schwarz gives $b\ge a$ with equality on scalar compressions.
+We verify both transforms directly. For computational basis indices
+$i,j,k,l$ one has
+\begin{align*}
+ 2^{-N}\sum_y\chi(x,y) W_y(i,j)\overline{W_y(k,l)}
+     &= W_x(i,k)\overline{W_x(j,l)},\\
+ 2^{-N}\sum_y\chi(x,y)(-1)^{|y|}W_y(i,j)\overline{W_y(k,l)}
+     &= W_{\bar x}(i,l)\overline{W_{\bar x}(j,k)},
+\end{align*}
+where $\bar x$ replaces each label $h$ by $3-h$. Indeed, substitute
+$I,\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right),
+\operatorname{diag}(1,-1),\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$
+on one site, then multiply. Contracting against $P_{ji}P_{kl}$
+gives $b=LUa$ and
+\[
+ (UTa)(x)=L^{-2}\Tr(PW_{\bar x}P^{\mathsf T}W_{\bar x}^*)\ge0 ,
+\]
+since $P^{\mathsf T}$ is positive semidefinite. Put $z=b-a$. Then
+\[
+ Uz+z/L=(L-L^{-1})a,\qquad Jz=(LI-(-1)^NT)UTa .
+\]
+Use $a(0)=1$ and $L\ge2$.
+\end{proof}
+
+For two test functions $f,h$ on words of length $N$, set $g=Uf+Jh$.
+The basic identity is
+\begin{equation}\label{eq:dual}
+ \pair{z}{g+f/L}=\pair{Uz+z/L}{f}+\pair{Jz}{h}.
+\end{equation}
+If $f,h\ge0$ everywhere and $g+f/L<0$ on $|x|\ge\gamma N$,
+then $d/N<\gamma$. Otherwise the left side is negative since $z\ne0$,
+while the right side is nonnegative. This already applies to any real
+array satisfying \eqref{eq:primal}.
+
+\section{One test at every length}\label{sec:combine}
+
+Recall that $\beta=0.3168<\bmax$. We state two estimates proved
+in Sections~\ref{sec:local} and~\ref{sec:far}. For radial tests write
+$x=i/N$ and collect the three quantities whose signs matter into
+\[
+ E_i(f,h)=v_i^{(N)}\big(f_i,\ h_i,\ -g_i-f_i/L\big).
+\]
+Vector inequalities hold componentwise. The notation $\e^{o(N)}$ in a
+bound allows a factor $\e^{\eta N}$ for every fixed $\eta>0$ once $N$
+is large enough. A lower bound uses the factor $\e^{-\eta N}$.
+
+\begin{proposition}[Local tests]\label{prop:local}
+There are common constants $\rho,\sigma,C>0$ with the following
+property. Fix $u\in[\del,\bmax]$ and $0<s<\rho$. For all sufficiently
+large $N$ and all $L\ge2$ a radial pair has
+\begin{alignat*}{2}
+ E_i &\ge -\e^{o(N)} &&\quad\text{everywhere},\\
+ E_i &\ge -\e^{-N\sigma} &&\quad (x>u+\rho),\\
+ f_i,h_i &\ge 0 &&\quad (x\le u+\rho),\\
+ E_i &\ge \exp\{-NC(x-u)^2-o(N)\} &&\quad(u+s\le x\le u+\rho).
+\end{alignat*}
+\end{proposition}
+
+\begin{proposition}[Far weights]\label{prop:far}
+For all sufficiently large $N$ and all $L\ge2$ a radial pair has
+$f,h\ge0$, $E_i\ge-\e^{o(N)}$ everywhere and $E_i\ge\e^{-o(N)}$
+on $x\ge\beta$.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{th:main} from the two propositions]
+Fix $\gamma>\del$. Choose $a>0$ so small that
+$2a<\min(\rho,\gamma-\del)$, $\bmax+a<1$ and
+$\epsilon:=8Ca<\sigma$. Select finitely many $u$ in $[\del,\bmax]$,
+including the endpoints, with adjacent spacings at most $a/2$. For each
+$u$ take the local pair with $s=a/4$ and multiply it by
+$\exp(-N\epsilon u)$. Add these pairs and the far pair multiplied by
+$\exp(-N\epsilon\bmax)$. All choices of centers and widths are fixed
+before increasing $N$.
+
+For $x<\del+2a$ all first and second entries are nonnegative.
+For $\del+2a\le x\le\bmax+a$ there is a chosen
+$u\in[x-2a,x-a]$. Indeed, the interval has length $a$ and any
+truncation by the right endpoint contains that endpoint. The scaled
+term has all entries at least the exponential of $N$ times
+\[
+ -\epsilon u-C(x-u)^2-o(1)
+ \ \ge\ -\epsilon x+\epsilon a/2-o(1).
+\]
+A negative entry from a local term either has magnitude at most
+$\exp(-N\sigma)$ or comes from a center $u'>x-a/4$, hence has
+exponent per site at most $-\epsilon x+\epsilon a/4+o(1)$.
+The far pair can oppose a sign only for $x<\beta<\bmax$, with
+exponent at most $-\epsilon\bmax+o(1)$. These gaps are uniform.
+For $x>\bmax+a$ all adverse local terms cost at most
+$\exp(-N\sigma)$ each, while the far term supplies at least
+$\exp(-N\epsilon\bmax-o(N))$ in every entry. Finiteness makes the
+sum strictly positive in all three entries throughout $x\ge\del+2a$.
+
+Thus the two multipliers are nonnegative even below the requested
+cutoff and the third entry is positive on $x\ge\gamma$.
+Apply \eqref{eq:dual} and then let $\gamma\downarrow\del$.
+\end{proof}
+
+\section{An identity with an entire parameter}\label{sec:identity}
+
+For the local tests we work at length $n=6m$, the next strictly larger
+multiple of six after $N$. Put $r=n-N$, so $1\le r\le6$. On the extra
+sites let $p$ be the product of the law with probability $9/20$ of
+zero and $11/60$ of each nonzero letter. The one-site layer masses are
+\[
+\begin{array}{c|cc}
+ &0&1\\ \hline
+ p&9/20&11/20\\
+ Up&1/2&2/5\\
+ Jp&1/20&19/20
+\end{array}
+\]
+and $Up\le(10/9)^r p<4p$ pointwise. For any function $F$ on $n$ sites
+write $F^w(x)=\sum_y w(y)F(x,y)$ with $y$ on the last $r$ sites.
+By tensor factorization and symmetry, if $G=UF+JH'$ at length $n$, then
+\begin{equation}\label{eq:contract}
+ f=F^{Up},\qquad h=(H')^{Jp},\qquad g=G^p=Uf+Jh
+\end{equation}
+at length $N$. We pad the test only. No extension of a code is used.
+
+Put
+\[
+ v(t)=\frac{(1+3t)^3}{t(1-t)^2},\qquad
+ A(t)=\frac{(1+3t)^2}{(1-t)^2},\qquad
+ \tau(s)=\frac{1-s}{1+3s}.
+\]
+Here $v(t)$ is a rational function, distinct from the layer sizes $v_i$.
+For an entire function $B$ real on the real axis, define
+\begin{equation}\label{eq:H}
+ H_{2j}=0,\qquad H_{2j+1}=[t^{m-j}]\, A(t)(1-t)^{-2m}B(v(t)).
+\end{equation}
+Use Laurent coefficients on $0<|t|<1$, including negative indices.
+Only weights between zero and $6m$ are used.
+
+\begin{lemma}\label{lem:id}
+The vector in \eqref{eq:H} satisfies $H=UH+JH$.
+\end{lemma}
+\begin{proof}
+Write $e_s(x)=s^{|x|}$. Tensoring the one-site sum gives
+$Ue_s=((1+3s)/2)^n e_{\tau(s)}$, understood by polynomial
+continuation. The vector $H$ is the residue at zero of
+\[
+ K(s)e_s\dd s,\qquad
+ K(s)=\frac{(1+3s^2)^2}{(s(1-s^2))^{2m+2}} B(v(s^2)).
+\]
+Indeed the kernel is even and extraction of the coefficient of $s^{-1}$
+at weight $2j+1$ gives \eqref{eq:H}. The only possible finite
+singularities are $0,1,-1$. Since $v(s^2)\to27$ at infinity,
+the integrand is $O(|s|^{-2})$ there, including at weight $6m$.
+Substitution gives
+\[
+ v(\tau(s)^2)=v(s^2),\qquad
+ K(\tau(s))\tau'(s)=-K(s)((1+3s)/2)^n .
+\]
+As $\tau(0)=1$, the residue at one is $-UH$. Reflection $s\mapsto-s$
+makes that at $-1$ equal to $TUH=-JH$, using $TH=-H$ and $n$ even.
+The sum of the three residues vanishes. This calculation allows
+essential singularities at all three points.
+\end{proof}
+
+\begin{corollary}\label{cor:short}
+Every code in Lemma~\ref{lem:code} has $d\le 2\lfloor N/6\rfloor+3$.
+\end{corollary}
+\begin{proof}
+For $B=1$, $H$ is nonnegative, positive at weight one and zero
+above $2m+1$. Take $F=H'=G=H$ in \eqref{eq:contract}. All three
+contracted functions vanish above $2m+1$ and $f(0)>0$ since the extra
+sites allow weight one. If $d>2m+1$, the left side of \eqref{eq:dual}
+vanishes and the right side is positive. Now $m=\lfloor N/6\rfloor+1$.
+\end{proof}
+
+This elementary consequence is included to exhibit the role of the
+extra sites. Rains already obtained stronger finite restrictions
+\cite[pp.~8--9]{shadow}.
+
+\section{Moving the critical point}\label{sec:curve}
+
+\subsection{A rational curve and two signs}
+
+Put $\ell=\del/(3-3\del)$, $R=\ell^2$, $\kappa=\tau(\ell)=1-4\del/3$,
+$T_*=\kappa^2$ and $d_0(t)=3\sqrt t/(1+3\sqrt t)$ for real $t>0$.
+Thus $1/3<T_*<0.37$ and $d_0(R)=\del$. Let $T_j$ denote the
+Chebyshev polynomial with $T_j(\cos\theta)=\cos(j\theta)$.
+The two lists of signed integers $a_1,\ldots,a_{53}$ and
+$p_0,\ldots,p_{127}$ in Appendix~\ref{app:data} specify
+\begin{align*}
+ q(w)&=\del+10^{-36}\sum_{j=1}^{53}a_j(T_j(1-2w)-1),&
+ S(w)&=\frac{q(w)}{3-3q(w)},\\
+ P(0)&=0,\qquad P'(z)=\alpha\sum_{j=0}^{127}p_jz^j,&
+ c(t)&=\frac{v(t)-22.3}{38}.
+\end{align*}
+Use the curve $\Gamma$ parametrized by
+$\zeta=b(\theta)\e^{\ii\theta}$, $b(\theta)=S(w)^2$,
+$w=(1-\cos\theta)/2$. For $0\le\lambda\le1$ set
+\begin{align}
+ D_\lambda(t)&=(1-t)^{-2}\exp(\lambda P(c(t))),\nonumber\\
+ X_\lambda(t)&=\tfrac13(1-tD'_\lambda(t)/D_\lambda(t))\nonumber\\
+ &=\frac{1-3t}{3(1-t)}
+    +\frac{\lambda(1-9t)(1+3t)^2}{114t(1-t)^3}P'(c(t)),\label{eq:X}\\
+ W_\lambda(t)&=|D_\lambda(t)|(1+3\sqrt{|t|})^6/|t|.\nonumber
+\end{align}
+Choose the unique rational $\alpha$ making $X_1(R)=\del$.
+The nonzero denominator and equality are checked in rational arithmetic.
+
+\begin{lemma}[Finite sign calculation]\label{lem:finite}
+Write $X_1(\zeta)=x(w)+\ii\sin\theta\,y(w)$, extending the quotient
+at the endpoints by continuity. At $w=0$ interpret $(q-\del)/w$
+as $q'(0)$. On $0\le w\le1$,
+\begin{equation}\label{eq:A}
+\begin{gathered}
+ .14<S<.22,\quad 0<q'<1,\quad 0<(q-\del)/w<.10,\\
+ 0<(1+.54(S+\ell))\frac{q-\del}{wq(1-\del)}<1/2,\\
+ .29<x<.41,\qquad -.001<y<-10^{-26},\\
+ -.001<G:=2\left((q-x)\frac{q'}{q(1-q)}+y\right)<-10^{-26}.
+\end{gathered}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Appendix~\ref{app:signs} gives the finite computation, including
+error bounds and the endpoint divisions.
+\end{proof}
+
+For $t=re^{\ii\theta}$ the definitions give
+\begin{equation}\label{eq:derivatives}
+ \partial_\theta\log|D_\lambda(t)|=3\Im X_\lambda(t),\qquad
+ r\partial_r\log W_\lambda(t)=3(d_0(r)-\Re X_\lambda(t)).
+\end{equation}
+In particular $\frac{\mathrm d}{\mathrm dw}\log W_1(\zeta)=3G$
+since $d_0(S^2)=q$ and $\mathrm d\log S/\mathrm dw=q'/(q(1-q))$.
+Consequently
+\begin{equation}\label{eq:curve}
+ W_1(\zeta)<W_1(R)\qquad(\zeta\in\Gamma\setminus\{R\}).
+\end{equation}
+
+\subsection{From the curve to the sector}
+
+\begin{lemma}\label{lem:sector}
+On $[R,T_*]$ one has $X_\lambda'<0$.
+If $R\le t\le T_*$ and $0<|\theta|\le\pi$ with $t\ge b(\theta)$,
+then $|D_\lambda(t\e^{\ii\theta})|<D_\lambda(t)$.
+\end{lemma}
+\begin{proof}
+It suffices to treat $\lambda=1$. Both $X_\lambda$ and
+$\log|D_\lambda|$ depend affinely on $\lambda$ and the two assertions
+at zero follow directly from $D_0(t)=(1-t)^{-2}$.
+
+In the $s$ plane let $I$ be the closed region swept out by
+$0\le |s|\le S(\sin^2\varphi)$ at angle $\varphi$.
+The boundary squares onto $\Gamma$. Its image and that of its interior
+under $\tau$ lie in the right half-plane because
+$1+2\Re s-3|s|^2>0$ for $|s|\le.22$.
+We claim $|\tau(s)|\ge\kappa$ on $I$, with equality only at $\ell$.
+For $s=S\e^{\ii\varphi}$ on the boundary, $w=\sin^2\varphi$.
+Clearing denominators, the strict inequality is equivalent to
+\[
+ \left(1+\frac{9\kappa^2-1}{2+6\kappa^2}(S+\ell)\right)
+ \frac{S-\ell}{S}<1-\cos\varphi .
+\]
+The fraction in the parentheses is less than $.54$, and
+$(S-\ell)/S=(q-\del)/(q(1-\del))$. Apply \eqref{eq:A} and
+$\sin^2\varphi/2\le1-\cos\varphi$, checking the two real endpoints
+directly. The expression $|1-s|^2-\kappa^2|1+3s|^2$ is concave in the
+radius on each ray and strictly positive at zero. This proves the claim.
+
+Substitute in \eqref{eq:X}, using $v(\tau(s)^2)=v(s^2)$, to obtain
+the identity of rational functions
+\begin{equation}\label{eq:cov}
+ 4X_\lambda(\tau(s)^2)
+ =3-2X_\lambda(s^2)-3(1-X_\lambda(s^2))s-X_\lambda(s^2)/s .
+\end{equation}
+The only possible finite poles of $X_1(s^2)$ are $0,\pm1$.
+In the first quadrant remove $I$ and $\tau(I)$. We prove that in the
+remaining open region, and by continuity on its boundary,
+\begin{equation}\label{eq:margin}
+ \Im X_1(s^2)\le -\xi\,\frac{\Im(s^2)}{|s|^4},
+ \qquad \xi=10^{-31}.
+\end{equation}
+Equivalently the imaginary part of $X_1(s^2)-\xi/s^2$ is nonpositive.
+This holds on the axes and on the original curve by \eqref{eq:A},
+since $S>.14$. For a point $\tau(s)$ on the other boundary in the
+open quadrant the preimage $s=S\e^{\ii\varphi}$ has $\sin\varphi<0$.
+By \eqref{eq:cov},
+\[
+ 4\Im X_1(\tau(s)^2)=\sin\varphi\,
+ \big[-3S+x(3S+1/S)+2\cos\varphi\,y(-2+(3S-1/S)\cos\varphi)\big].
+\]
+The bracket exceeds $1/2$ by \eqref{eq:A} (even
+$-3(.22)+.29/.22-.002(2+1/.14)>.5$).
+On the other hand
+$|\Im\tau(s)|=4S|\sin\varphi|/|1+3s|^2\le8|\sin\varphi|$ and
+$|\tau(s)|\ge\kappa>.59$. Hence
+$|\Im(1/\tau(s)^2)|\le16|\sin\varphi|/.59^3$,
+which proves the required boundary inequality with room to spare.
+At infinity $X_1(s^2)\to1$. Apply the maximum principle for the
+imaginary part on the truncated region and send its outer radius to
+infinity. This proves \eqref{eq:margin}.
+
+For $0<\theta\le\pi$ as in the lemma,
+$\sqrt{t}\e^{\ii\psi/2}$ is in this exterior for $0<\psi<\theta$,
+by the monotonicity of $S$ and the strict translated-curve estimate.
+Thus \eqref{eq:derivatives} and \eqref{eq:margin} give the strict
+angular comparison. Use conjugation for negative angles.
+At $R<t<T_*$ divide the same bound for $\Im X_1(t\e^{\ii\psi})$
+by $t\sin\psi$ and let $\psi\downarrow0$. This gives
+$X_1'(t)\le-\xi/t^2$, also at both endpoints by continuity.
+\end{proof}
+
+\subsection{A continuum of real saddles}
+
+\begin{lemma}\label{lem:saddles}
+There is a continuous strictly decreasing choice of $\rcrit\in[R,T_*]$
+with $X_\lambda(\rcrit)=d_0(\rcrit)=:\xc$. The values $\xc$ fill
+$[\del,\bmax]$. Moreover $\rcrit$ minimizes $W_\lambda$ on this real
+interval and
+\begin{equation}\label{eq:comparison}
+ W_\lambda(\zeta)< W_\lambda(\rcrit)
+ \quad(\zeta\in\Gamma\setminus\{R\},\ |\zeta|\ge\rcrit).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At $\lambda=0$ solve $X_0(t)=d_0(t)$ to get
+$r_0=(2/\sqrt3-1)^2$, $d_0(r_0)=\bmax$. At $\lambda=1$ the solution is
+$R$. On $[R,r_0]$, $X_1\le\del<\bmax\le X_0$.
+Lemma~\ref{lem:sector} and strict increase of $d_0$ now give existence,
+uniqueness and strict ordering. Continuity follows by compactness and
+uniqueness. The radial derivative in \eqref{eq:derivatives} gives
+minimality.
+
+At zero deformation $W_0(r_0)=432$. If $S^2\ge r_0$, then
+$.154<S<.22$ and $w>30S/(1+3S)-3.02$ by \eqref{eq:A}. The polynomial
+\[
+ (1+3S)\big[432S^2(1-S^2)^2-(1+3S)^6\big]
+ +1728S^4\big[30S-3.02(1+3S)\big]
+\]
+is positive. Indeed, its coefficients in $S-.154$ through degree four
+are positive and the last three exceed $23000,-5700,-900$ respectively.
+Now $|1-\zeta|^2=(1-S^2)^2+4S^2w$ gives $W_0(\zeta)<432$.
+
+For each fixed $\zeta$ in \eqref{eq:comparison}, the allowed $\lambda$
+form an interval ending at one. The function
+$\log W_\lambda(\rcrit)-\log W_\lambda(\zeta)$ is concave there,
+being the minimum of affine functions over $[R,T_*]$.
+It is positive at one by \eqref{eq:curve}. At the other endpoint use
+the preceding comparison if the endpoint is zero, and use
+Lemma~\ref{lem:sector} at $t=\rcrit=|\zeta|$ otherwise.
+\end{proof}
+
+\section{Uniform local tests}\label{sec:local}
+
+Write $n=6m$, $x=i/n$. In this section $x$ uses the padded denominator
+until we return to $N$. Take $B(v)=\exp(m\lambda P((v-22.3)/38))$ in
+\eqref{eq:H}, and multiply $H$ by $W_\lambda(\rcrit)^{-m}$.
+Thus before normalization the generating function is $A(t)D_\lambda(t)^m$.
+
+\subsection{The common interval}
+
+There exists $\rho_0>0$, independent of $\lambda$, on which the
+following construction works for $0\le x\le \xc+\rho_0$.
+Use $t=\tn(x)$ defined by $X_\lambda(t)=x$ and put $s=\sqrt t$.
+The two quantities
+\begin{equation}\label{eq:y}
+ y_\pm=\tfrac14(3-2x\mp (3(1-x)s+x/s))
+\end{equation}
+satisfy $-10\le y_+\le \xc$ and $1/2\le y_-\le10$.
+
+Indeed Lemma~\ref{lem:sector} gives a common negative upper bound
+on $X_\lambda'$ on $[R,T_*]$ by compactness. It persists on a slightly
+larger interval. By \eqref{eq:cov}, $X_\lambda(\tau(\sqrt{\rcrit})^2)=0$.
+This point lies in $[1/3,T_*]$. Thus $t$ runs from that zero down to
+$\rcrit$ as $x$ runs from zero to $\xc$ and extends uniformly a little
+further. The image $\tau(s)^2$ remains in the enlarged interval after
+decreasing $\rho_0$ if necessary. As $\tau$ is a decreasing involution,
+$y_+=X_\lambda(\tau(s)^2)$ is decreasing in $x$, with value $\xc$
+at zero. We can require $.14<s<.62$ and $x<.32$, which give all the
+other asserted bounds. In particular
+\[
+ \nu(t)=-3tX_\lambda'(t)
+\]
+is bounded above and bounded away from zero throughout.
+
+\subsection{Coefficient contours}
+
+For such $t$ use the positively oriented contour
+\begin{equation}\label{eq:path}
+ \zeta=q_t(\theta)\e^{\ii\theta},\qquad
+ q_t(\theta)=\max\{t,b(\theta)-(R-t)_+\},\qquad -\pi\le\theta\le\pi .
+\end{equation}
+It stays in a compact subannulus of $0<|\zeta|<1$ and is piecewise
+smooth, with bounded length. It winds once around zero. Define
+\[
+ \Phi(\zeta)=\log D_\lambda(\zeta)-(1-3x)\log\zeta
+\]
+using the real branches at $t$ and continuous continuation on the
+parametrized path. Its real part is single-valued.
+
+For $x\le\xc$ the real part has its unique maximum at $\theta=0$.
+In fact $t\ge\rcrit$, so the circular part is covered by
+Lemma~\ref{lem:sector}. On the other part $\zeta\in\Gamma$ and
+$q=|\zeta|\ge t$. There
+\[
+ \Re\Phi(\zeta)=\log W_\lambda(\zeta)+3x\log q-6\log(1+3\sqrt q).
+\]
+The first term is strictly less than $\log W_\lambda(t)$ off the
+positive axis by Lemma~\ref{lem:saddles}. The remaining terms together
+have logarithmic derivative $3(x-d_0(q))\le0$, since $x\le\xc$.
+
+Here is the uniform extension past the maximum of the weighted sequence.
+At zero angle, $q_t-t=O(\theta^2)$ and $q_t'=O(|\theta|)$ where defined,
+including when $t<R$. These follow from $b(0)=R$, $b'(0)=0$
+and \eqref{eq:path}. The logarithmic derivatives of $\Phi$ at $t$
+are $0$ and $\nu(t)$ in orders one and two. Uniform Taylor expansion
+on a neighborhood of the compact real interval gives
+\begin{equation}\label{eq:phase}
+ \Phi(\zeta)-\Phi(t)=-\nu(t)\theta^2/2+O(|\theta|^3),\qquad
+ \frac{\dd\zeta}{\ii\zeta}=(1+O(|\theta|))\dd\theta .
+\end{equation}
+Thus on a fixed angular neighborhood the real part decreases from
+its maximum by at least $c\theta^2$ for some $c>0$.
+Off that neighborhood the strict gap for $x\le\xc$ has a positive
+minimum by compactness. Continuity of \eqref{eq:path}, including at
+$t=R$, preserves half that gap for $x\le\xc+\rho_0$ after a common
+decrease of $\rho_0$. This order of choices matters since the
+curvature at $R$ can be small.
+
+Consequently, for a uniformly bounded measurable amplitude $a_m(\theta)$ with
+$a_m(\theta)=a_*+o(1)$ uniformly on $|\theta|\le m^{-2/5}$, we have
+\begin{equation}\label{eq:gauss}
+ \frac1{2\pi\ii}\int
+ \e^{m(\Phi(\zeta)-\Phi(t))}a_m(\theta)\frac{\dd\zeta}{\zeta}
+ =\frac{a_*+o(1)}{\sqrt{2\pi m\nu(t)}} .
+\end{equation}
+The integral is over \eqref{eq:path}. On the indicated small interval
+the exponent error is $O(m^{-1/5})$. Substitute
+$\theta=z/\sqrt{m\nu(t)}$ and integrate the Gaussian.
+The complement costs $O(\exp(-c' m^{1/5}))$ for some $c'>0$.
+All errors here are absolute, including when $a_*=0$.
+
+\subsection{A multiplier with a product formula}
+
+Choose a real polynomial $Q$ and put $M f_i=(i/n)f_i$. Define
+\[
+ G=Q(\e^M)H,\qquad F=UQ(\e^M)UH,\qquad H'=JQ(\e^M)JH.
+\]
+Lemma~\ref{lem:id} gives $G=UF+JH'$. We use $\e^M$ so that each
+monomial of $Q$ acts by a product of one-site matrices. For $k=i+j$,
+$0\le j\le6$, $k\le n$, set
+\begin{equation}\label{eq:amp}
+ A_i=\frac{A(t)}{\sqrt{t}\sqrt{2\pi m\nu(t)}}\,
+       \left(\frac{D_\lambda(t)t^{-(1-3x)}}{W_\lambda(\rcrit)}\right)^m .
+\end{equation}
+Then uniformly on the common interval, with $Q$ fixed,
+\begin{align}
+ G_k/A_i&=s^j\one_{k\ {\rm odd}}Q(\e^x)+o(1),\nonumber\\
+ F_k/A_i&=\tfrac12s^j\big[Q(\e^{y_+})-(-1)^kQ(\e^{y_-})\big]+o(1),\label{eq:shifts}\\
+ H'_k/A_i&=\tfrac12s^j\big[Q(\e^{y_-})-(-1)^kQ(\e^{y_+})\big]+o(1).\nonumber
+\end{align}
+
+To verify these estimates take $z=\sqrt{q_t(\theta)}\e^{\ii\theta/2}$
+on the path. The factor for weight $k$ in the coefficient integral for
+$H$, apart from $A(\zeta)D_\lambda(\zeta)^m\zeta^{-m}$ and the
+normalization, is $(z^k-(-z)^k)/(2z)$. This is single-valued in $\zeta$
+even across the cut. For a monomial of degree $l$, put $a=\e^{l/n}-1$.
+A direct one-site computation gives
+\begin{equation}\label{eq:product}
+ \frac{(U\e^{lM}U e_z)_k}{z^k}
+ =\big(1+\tfrac34(1-z)a\big)^{n-k}
+  \big(1+\tfrac14(1-1/z)a\big)^k .
+\end{equation}
+For $J$ in both places replace $z$ by $-z$ on the right since
+$J\e^{lM}J=TU\e^{lM}UT$. All these ratios are bounded on the
+compact annulus for fixed $l$. As $n\to\infty$ and $\theta\to0$,
+the right side is $\exp(l y_+)+o(1)$, and at $-z$ it is
+$\exp(l y_-)+o(1)$. Indeed $a=l/n+O(n^{-2})$, $k/n=x+O(1/n)$
+and the logarithm of each factor has a uniform quadratic remainder.
+
+In each integral extract the common factor $z^i=\zeta^{i/2}$
+using the chosen branch. Together with $\zeta^{-m}$ this is
+$\zeta^{-m(1-3x)}$. Apply \eqref{eq:gauss} to the remaining amplitude,
+including $A(\zeta)z^j/(2z)$ and the two evaluations of the multiplier.
+The finite sum over $l$ gives \eqref{eq:shifts}. The computation uses
+only $x$ in the common interval, so it includes shifts for which $k/n$
+itself lies outside it.
+
+\subsection{Layer sizes and the entire remaining tail}
+
+Let $B_{n,i}(p)=\binom ni p^i(1-p)^{n-i}$ and
+$p=d_0(t)$. The exponential factor in \eqref{eq:amp}, including the
+layer size, is exactly
+\begin{equation}\label{eq:binomial}
+ v_i^{(n)}
+ \left(\frac{D_\lambda(t)t^{-(1-3x)}}{W_\lambda(\rcrit)}\right)^m
+ =B_{n,i}(p)\left(\frac{W_\lambda(t)}{W_\lambda(\rcrit)}\right)^m .
+\end{equation}
+It is at most one. Indeed the derivative of
+$\log(D_\lambda(t)t^{-(1-3x)})$ with respect to $\log t$
+is $3(x-X_\lambda(t))$, changing from negative to positive at
+$\tn(x)$. Replacing $t$ by $\rcrit$ can only increase the left side,
+giving $B_{n,i}(\xc)$.
+
+For the reverse bound near $x=\xc$ the ratio of $W$'s is at least one,
+also in the short extension below $R$ by the same derivative signs.
+The inverse derivative bound implies $|p-x|\le C_1|x-\xc|$.
+At $x=i/n$ the mode of the binomial with parameter $x$ is $i$
+by the consecutive-term ratio. Therefore, with natural logarithms,
+\[
+ B_{n,i}(p)\ge(n+1)^{-1}\e^{-n\KL(x\Vert p)},\qquad
+ \KL(x\Vert p)=x\log\frac xp+(1-x)\log\frac{1-x}{1-p}
+ \le\frac{(x-p)^2}{p(1-p)}.
+\]
+Use continuous endpoint conventions and $\log y\le y-1$.
+The prefactor in \eqref{eq:amp} is bounded above and below by
+positive constants times $n^{-1/2}$. This proves
+\begin{equation}\label{eq:rates}
+ v_i^{(n)} A_i\le O(1),\qquad
+ v_i^{(n)} A_i\ge n^{-O(1)}\exp(-Cn(x-\xc)^2)
+\end{equation}
+for a common $C$ on the indicated interval.
+
+Fix $0<\rho<\rho_0$. For $x\ge\xc+\rho$ return to the one contour
+\eqref{eq:path} with $t=\rcrit$. At every point other than $\rcrit$,
+$W_\lambda(\zeta)<W_\lambda(\rcrit)$ by
+Lemmas~\ref{lem:sector} and~\ref{lem:saddles}. Take absolute values
+in the coefficient integrals. Formula \eqref{eq:product} still gives
+bounded amplitudes and \eqref{eq:binomial} applies with $|\zeta|$
+in the radial factors and $|D_\lambda(\zeta)|$ in place of $D_\lambda(t)$.
+Thus, up to a constant depending on $Q$, the weighted integrands are
+bounded by the exponential of $n$ times
+\begin{equation}\label{eq:tail}
+ \tfrac16\log\frac{W_\lambda(\zeta)}{W_\lambda(\rcrit)}
+   -\KL\big(x\Vert d_0(|\zeta|)\big).
+\end{equation}
+Here $B_{n,i}(x)\le1$. The divergence is nonnegative, with equality
+only at coincident arguments, by strict concavity of the logarithm.
+The first term can be zero only at $\zeta=\rcrit$, where the second
+is strictly negative. By compactness in $\lambda,\theta,x$, including
+$x=1$, \eqref{eq:tail} is bounded above by $-2\sigma$ for a common
+$\sigma>0$ independent of $Q$. This gives
+\begin{equation}\label{eq:remote}
+ v_i^{(n)}\big(|G_{i+j}|+|F_{i+j}|+|H'_{i+j}|\big)\le O_Q(\e^{-2n\sigma})
+ \qquad (x\ge\xc+\rho).
+\end{equation}
+It is essential here to use the whole deformed contour, since the
+circular bound where $|\zeta|<b(\theta)$ was never established.
+
+\subsection{Choice of polynomial and contraction}
+
+\begin{proof}[Proof of Proposition~\ref{prop:local}]
+Fix the desired center $u=\xc$ and width $0<s'<\rho$ (the $s$ of the
+proposition). Choose $Q$ so that $Q(\e^y)$ is within $\varepsilon$
+of $1$ for $y\in[-10,u]\cup[1/2,10]$ and within $\varepsilon$ of
+$-8$ for $y\in[u+s'/2,u+\rho]$. Such a polynomial exists by continuous
+interpolation in $\e^y$ on the gaps and polynomial approximation on
+$[\e^{-10},\e^{10}]$. The width is fixed before the approximation.
+
+By \eqref{eq:y} and \eqref{eq:shifts}, $F_{i+j}/A_i$ and $H'_{i+j}/A_i$
+equal $s^j\one_{i+j\ {\rm odd}}$ to within $\varepsilon+o(1)$
+throughout the common interval. On $u+s'/2\le x\le u+\rho$,
+$G_{i+j}/A_i$ equals $-8s^j\one_{i+j\ {\rm odd}}$ to the same accuracy.
+For any of the three padding measures $w=p,Up,Jp$, put
+\[
+ B_w=\sum_y w(y)s^{|y|}\one_{i+|y|\ {\rm odd}} .
+\]
+Each is uniformly bounded below by a positive constant.
+Indeed $r$ takes only six values, every word has positive mass,
+and either weight zero or weight one suffices. Also $B_{Up}\le4B_p$.
+After \eqref{eq:contract}, the leading values of $(f_i,h_i)/A_i$ are
+$(B_{Up},B_{Jp})$, and that of $(-g_i-f_i/L)/A_i$ on the smaller
+interval is at least $8B_p-4B_p/L\ge6B_p$. All total padding masses
+are at most one. We can therefore fix $\varepsilon$ small enough, then
+take $n$ sufficiently large, to retain positive lower bounds in these
+comparisons uniformly in $L\ge2$.
+
+Finally $i/N-x\in[0,6/n]$ and
+$1\le v_i^{(n)}/v_i^{(N)}\le n^6$ by cancellation of factorials.
+If $i/N\le u+\rho$ then $x\le u+\rho$, and $i/N\ge u+s'$ implies
+$x\ge u+s'/2$ for large $n$. The difference between $n(x-u)^2$
+and $N(i/N-u)^2$ is bounded. Thus \eqref{eq:rates} gives the required
+lower bounds and the global size bound on this part of the test.
+If $i/N>u+\rho$ but $x\le u+\rho$, the three signs are already
+favorable for large $n$. In all other cases beyond $u+\rho$ use
+\eqref{eq:remote}, absorbing the fixed factors into the spare exponent
+$\sigma$. This proves the proposition.
+\end{proof}
+
+\section{A finite Fourier test}\label{sec:far}
+
+We work directly at length $n=N\ge409\,600\,000$ with the per-word
+normalization of Section~\ref{sec:codes}. We first find $F_0\ge0$
+with $UF_0+F_0/L<0$ at every weight $i\ge\beta n$. The negative values of $UF_0$ must
+dominate the positive summand $F_0/L$. The construction begins with
+a probability whose transform is exponentially small in total mass.
+Averaging spreads enough of that probability over the middle layers.
+An explicit mixture of product measures covers the last layers.
+
+Denote Hamming adjacency by $\mathcal A$, write $w$ for the weight
+function, set $\mathcal S=3n-4w$, and put
+$D=U\operatorname{diag}(w)U=(3nI-\mathcal A)/4$.
+Indeed a nonzero character has sum $-1$ on the three nonzero letters,
+whereas the trivial one has sum three. Thus $U\mathcal A U$ is
+multiplication by $\mathcal S$. Write $\|a\|_1=\sum_x|a(x)|$
+and $B_{n,i}(s)=\binom ni s^i(1-s)^{n-i}$.
+
+\subsection{An explicit frequency window}
+
+\begin{lemma}\label{lem:seed}
+For $\eta_0=.31665$ and $\xi=.9999$ there is a radial probability
+$a$ with $Ua\ge0$, $U((\eta_0n-w)a)\ge0$ and $\|Ua\|_1\le\xi^n$.
+\end{lemma}
+
+\begin{proof}
+Put $t=.2787$, $h=\lfloor .18899 n\rfloor$, and use the radial function
+$c_i=t^i p_{i-h}$ where $p_j=\max(0,j(4097-j))$.
+As $.00001n\ge4096$, its support lies in $[.18899n,.189n]$.
+On that interval $i/(nt)$ and $3(1-i/n)t$ exceed $.678$.
+Since $p_j\ge4096$ for $1\le j\le4096$, there
+$p_{j-1}+p_{j+1}=2p_j-2\ge(2-2/4096)p_j$.
+Consequently on the support
+\[
+ (\mathcal A c)_i=i c_{i-1}+2i c_i+3(n-i)c_{i+1}
+ \ge n c_i\big[.37798+.678(2-2/4096)\big]
+ >(3-4\eta_0)n c_i .
+\]
+Off it the weak inequality is immediate. Let $R_1=Uc$ and normalize
+$a=R_1^2/\|c\|_2^2$. Then $a$ is a probability since $U$ is orthogonal.
+Both $R_1$ and $(\eta_0 n-w)R_1$ have nonnegative transforms, the
+second by the adjacency comparison. Products of such functions have
+nonnegative transforms by the character product law. This proves both
+positivity claims.
+
+Finally $\|Ua\|_1=2^n a(0)\le 2^{-n}\sum_{i\le.189n}v_i$ by
+Cauchy--Schwarz. For $z=189/(3\cdot811)<1$ the sum is bounded by
+$(1+3z)^n z^{-.189n}$ by the binomial theorem. The estimate
+$\|Ua\|_1\le\xi^n$ now follows by raising the comparison of the
+two bases to the thousandth power and clearing denominators,
+\[
+  3^{189}1000^{1000} < (2\xi)^{1000}189^{189}811^{811}.
+\]
+\end{proof}
+
+\subsection{Filling the middle layers}
+
+\begin{lemma}\label{lem:smooth}
+There is a radial probability $b$ with $0\le Ub\le Ua$ and
+$v_i b_i\ge 1/(100000 n^2)$ for $\beta n\le i\le3n/4$.
+\end{lemma}
+\begin{proof}
+Solve $(I+4nD)b=a$. In the character basis this divides by
+$1+4nw$, proving existence, uniqueness and the transform inequalities.
+Symmetry gives radiality. At a negative minimum of $b$, $Db\le0$
+since $\mathcal A$ has row sum $3n$. The equation excludes such a
+minimum. Summing the equation gives total mass one.
+
+For a specified $i$ in the range, test with
+$\varphi=(n+w)\one_{w\le i}$. We have $Dw=w-3n/4$ by counting neighbors.
+At $w<i$ all neighbors lie below or at $i$, so
+$(I+4nD)\varphi=n+w+4n(w-3n/4)\le0$. At $w>i$ it is
+nonpositive as well. At $w=i$ it is at most
+$(1+3n^2)2n\le10n^3$. On the other hand the mean weight under $a$ is
+at most $\eta_0 n$ by the second transform inequality at zero. Thus
+\[
+ 10n^3v_i b_i\ \ge\ \pair{b}{(I+4nD)\varphi}
+ =\pair{a}{\varphi}\ge n(1-\eta_0/\beta)>10^{-4}n .
+\]
+\end{proof}
+
+\subsection{The last layers and the finite bound}
+
+Let $p_s$ be the product probability of nonzero density $s$, with each
+nonzero letter equally likely. Set
+\[
+ P_1=\sum_{j=0}^n p_{\max(3/4,j/n)},\qquad C_1=(n+1)p_{1/2}-P_1.
+\]
+Here $v_i(p_s)_i=B_{n,i}(s)$ and $(Up_s)_i=2^{-n}(1-4s/3)^i$.
+Since $|1-4s/3|\le1/3$ on $3/4\le s\le1$,
+\[
+ 0\le v_i(UC_1)_i\le 2(n+1)2^{-n}\binom ni,\qquad
+ v_i(C_1)_i\le(n+1)2^{-n}\binom ni-v_i(P_1)_i.
+\]
+For $i\ge3n/4$, $v_i(P_1)_i\ge1/(n+1)$ by the mode of its
+$j=i$ summand, including $i=n$. In this range
+$2^{-n}\binom ni\le(2/3^{3/4})^n\le\xi^n$ since
+$\binom ni 3^i\le4^n$.
+
+\begin{proof}[Proof of the finite-length theorem]
+Define
+\[
+ R_2=20000(\eta_0n-w)a+a-b,\qquad
+ G_0=n^5 R_2+C_1,\qquad F_0=UG_0 .
+\]
+Lemmas~\ref{lem:seed} and~\ref{lem:smooth} give $UR_2\ge0$ and hence
+$F_0\ge0$. The transform cost satisfies
+\[
+ n^5\|UR_2\|_1=n^5 2^n R_2(0)
+ \le n^5(20000\eta_0n+1)\|Ua\|_1
+ \le n^7\xi^n\le n^{-2}.
+\]
+Indeed $9\log n\le n/10000$ at the stated cutoff
+(where $\log n<30$), and the right side then grows faster.
+Use $\log\xi\le-1/10000$.
+
+For $i\ge\beta n$, $20000(\eta_0n-i)+1\le1-3n$, so
+$(R_2)_i\le-b_i$. The preceding inequalities give
+\[
+ v_i(G_0+F_0/L)_i\le n^{-2}+
+ \begin{cases}
+  3(n+1)-n^3/100000,&\beta n\le i\le3n/4,\\
+  3(n+1)\xi^n-1/(n+1),&3n/4<i\le n .
+ \end{cases}
+\]
+Since $\xi^n\le n^{-9}$, both lines give
+\begin{equation}\label{eq:marginfar}
+ v_i(G_0+F_0/L)_i\le -1/(2(n+1))\qquad (i\ge\beta n).
+\end{equation}
+Now $UF_0=G_0$. Apply \eqref{eq:dual} with $f=F_0$ and $h=0$.
+Only the ordinary transform inequality is needed.
+\end{proof}
+
+\subsection{Positive margins for the asymptotic proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:far}]
+For the sum of tests in Section~\ref{sec:combine}, both multipliers
+must have strictly positive layer masses on the tail.
+The preceding functions $G_0,F_0$ have polynomially bounded $\ell^1$ norms by
+their definitions and the transform cost estimate. Put
+\[
+ E=b+P_1,\qquad F_1=E+(I-T)Ub,\qquad H_1=E.
+\]
+Both are nonnegative everywhere, with layer masses at least
+$1/(100000n^2)$ on the tail. Crucially,
+\[
+ UF_1+JH_1=UE+b+JP_1 .
+\]
+The $Jb$ terms cancel. For $3/4\le s\le1$ one has
+$Jp_s=p_{3/2-s}$ and $\|Up_s\|_1=((1+3|1-4s/3|)/2)^n\le1$.
+Thus $\|UF_1+JH_1\|_1+\|F_1\|_1+\|H_1\|_1=O(n)$.
+Take $f=F_1+n^4 F_0$ and $h=H_1$.
+Equation~\eqref{eq:marginfar} dominates that entire cost at every
+required layer. This proves Proposition~\ref{prop:far} and completes
+the argument for Theorem~\ref{th:main}.
+\end{proof}
+
+\appendix
+\section{Reproducing the finite inequalities}\label{app:signs}
+
+The supporting programs use integers and exact fractions. Run each in
+the companion directory with Python 3.12 and no third-party packages.
+Their only shared input is the two arrays in Appendix~\ref{app:data}.
+Their assertions concern Lemma~\ref{lem:finite}. The asymptotic argument
+does not use sampled approximations to a stationary point or the solution
+of an optimization problem.
+
+\subsection{A verifier on 64 intervals}
+
+The program \pin{rational\_upper.py} expands
+$T_0=1,T_1=c,T_{j+1}=2cT_j-T_{j-1}$ in $c=\cos\theta$.
+If $q=\sum d_j c^j$, the coefficients of $c^{j-1}$ in the derivative
+with respect to $w$ and the secant $(q-\del)/w$ are respectively
+$-2j d_j$ and $-2\sum_{k\ge j} d_k$ for $j\ge1$.
+This cancels the endpoint division exactly. Use
+$c=(63-2i+z)/64$ for $i=0,\ldots,63$ and $-1\le z\le1$.
+
+With $B=2^{248}$ a pair $(a,e)$ represents an enclosure
+$|Bf-\sum_{j<30}a_j z^j|\le e$. Use the sum of absolute coefficients
+$|a|_1$ to bound a polynomial. Enclose a constant by rounding down
+and charging one unit when inexact. Add by adding coefficients and
+errors. For a product $(a,e)(b,f)$ form the full convolution.
+Before division by $B$, the error is bounded by
+$|a|_1 f+|b|_1 e+ef$ plus the absolute sum of discarded coefficients.
+Divide the error upwards by $B$ and add one unit for each rounded
+coefficient retained. Integer division uses the same rounding rule.
+
+For a reciprocal require $g=2|a_0|-|a|_1-e>0$. Find a trial polynomial
+$Q$ by formal inversion with rounded coefficients. Bound
+$|1-fQ|\le h/B$ by a new product enclosure, where $f$ is the
+function being inverted. Since $|f|\ge g/B$, the absolute error is
+at most $h/g$, so charge $\lceil Bh/g\rceil$ units.
+Enclose each final range by the constant coefficient plus or minus
+the absolute sum of the others and the error. If inconclusive,
+substitute $(z\pm1)/2$ by binomial expansion for both halves,
+retaining the error and adding a unit per coefficient. Every test
+must succeed within ten such subdivisions.
+
+For the complex calculations represent $a+\ii\sin\theta\,b$ by
+$(a,b)$, multiplying with $(\ii\sin\theta)^2=c^2-1$.
+Inversion uses the conjugate divided by $a^2+(1-c^2)b^2$.
+This computes $y$ continuously even at $\sin\theta=0$. The 128
+coefficients of $P'$ are combined in adjacent pairs, squaring the
+argument at each stage. Substitution in \eqref{eq:X} and \eqref{eq:A}
+gives the strict comparisons of Lemma~\ref{lem:finite} on every interval.
+
+As a sensitivity check the same program lowers $\del$ by
+$2\cdot10^{-23}$ and recomputes $\alpha$. At the new positive endpoint
+one obtains $10^{-24}<y(0)=RX_1'(R)<10^{-22}$, by differentiating
+along $\Gamma$ at angle zero. This rules out that choice of
+deformation for the smaller rational. It gives no lower bound on code
+distance.
+
+\subsection{A second enclosure without subdivisions}
+
+The program \pin{fourier\_check.py} uses $z=\e^{\ii\theta}$ and
+Laurent polynomials of orders $-150$ through $150$ scaled by $2^{180}$.
+The same absolute coefficient and product error estimates work since
+$|z^k|=1$. For each $T_j-1$ its value, derivative with respect to $w$,
+and secant are
+\[
+ \tfrac12(z^j+z^{-j})-1,\qquad
+ -2j\sum_{a=0}^{j-1}z^{1-j+2a},\qquad
+ -2\sum_{|k|<j}(j-|k|)z^k .
+\]
+These identities follow from the geometric series and its squared
+modulus. For reciprocals a trial polynomial $Q$ is checked by bounding
+$|1-Qf|\le r<1$. The error in $Q$ is then at most
+$r\|Q\|_1/(1-r)$, with the norm of its unscaled coefficients.
+The resulting bounds on the whole circle include
+\[
+ .291<x<.376,\quad -130<10^{25}y<-20,\quad
+ -174<10^{25}G<-51,\quad 0<(q-\del)/w<3/40 .
+\]
+The last inequality yields the radial bounds directly. Both verifiers
+fail on an unresolved comparison.
+
+\paragraph{Scope of verification.}
+The two programs check the finite inequalities. The Lean theorem
+\pin{Copositive.Paper10.qubit\_distance} proves Theorem~\ref{th:main}
+from isometries and scalar compression. Its proof includes a Fourier
+enclosure computed in the kernel, independently of the Python outputs.
+The formal proof uses alternating moments for the cancellation in
+Lemma~\ref{lem:id} and tracks explicit constants in Section~\ref{sec:far}.
+In the same namespace, \pin{tail\_distance} proves the
+\hyperref[th:finite]{finite-length theorem} and \pin{tail\_limsup}
+its asymptotic consequence. Lean uses a rescaled test with both
+multipliers positive on the tail. The shorter proof above stops at
+\eqref{eq:marginfar}, where the second multiplier can still be zero.
+
+\paragraph{Authorship and availability.}
+Javier Capello directed the project and selected the results for
+publication. AI agents in Codex developed the arguments, wrote and
+checked the programs and formal proofs, reviewed the literature and
+drafted the text. The paper is distributed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The \href{https://github.com/MajesticMug/qubit-distance-lean/releases/tag/v1.0.0}{source release}
+includes the MIT-licensed code and reproduction instructions.
+\begin{center}
+\href{https://github.com/MajesticMug/qubit-distance-lean/tree/v1.0.0}{\texttt{github.com/MajesticMug/qubit-distance-lean}}
+\enspace$\cdot$\enspace \texttt{v1.0.0}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{sl} P.~Shor and R.~Laflamme,
+Quantum MacWilliams Identities,
+\href{https://arxiv.org/abs/quant-ph/9610040}{arXiv:quant-ph/9610040},
+1996, Eq.~(6).
+\bibitem{shadow} E.~M. Rains, Quantum shadow enumerators,
+\href{https://arxiv.org/abs/quant-ph/9611001}{arXiv:quant-ph/9611001v2},
+1997.
+\bibitem{asymptotic} E.~M. Rains, New asymptotic bounds for self-dual codes
+and lattices, \emph{IEEE Trans. Inform. Theory} \textbf{49} (2003),
+1261--1274. Numbering follows
+\href{https://arxiv.org/abs/math/0104145}{arXiv:math/0104145}.
+\bibitem{zc} Y.-X. Zhang and J.-L. Chen, The first and second linear
+programming bounds for quantum codes and their spectral improvement,
+\href{https://arxiv.org/abs/2611.35732v2}{arXiv:2611.35732v2}, 2026.
+\bibitem{chen} R. Chen,
+\href{https://github.com/Crykkkk/math/blob/7b34b56ed27e7d1f4df9b9f696eb9d47e3d701e8/preprints/qubit/paper.pdf}{A sharp shadow-enumerator bound on the distance of qubit codes},
+research draft, 12 December 2026.
+\bibitem{gu} J. Gu,
+\href{https://github.com/gjf-web/Jinfu-Gu-Research/blob/e26fad8c2bdf4f846a12127ce2a31dac55006625/papers/quantum-code-distance.pdf}{A strict asymptotic distance gap for binary quantum codes},
+preprint, 13 December 2026.
+\bibitem{gu2} J. Gu,
+\href{https://github.com/gjf-web/Jinfu-Gu-Research/blob/86f722eb23ebb35ae14be1323b5692f7dc53a397/papers/quantum-code-distance-extension-20261215-8.pdf}{Positive shadow kernels and an additive distance bound for binary quantum codes},
+preprint, 15 December 2026.
+\bibitem{yu} H.-M. Yu and Q. Qian,
+\href{https://github.com/hmyuuu/OP/blob/8bdff4f10e22a063d820ef467ec957f3a7aea78a/problems/PC-90464/proof.md}{An upper bound on the relative distance of arbitrary qubit quantum codes},
+\href{https://github.com/OpenRSI-Foundation/physics-commons/issues/4585}{Physics Commons PC-90464}, 21 December 2026.
+\bibitem{zoo} QIQC Open Problem Zoo,
+\href{https://qiqc-op.com/problem/op_edcb345719181830/}{Qubit code distance bound},
+problem \pin{op\_edcb345719181830}, edited 9 September 2026.
+\end{thebibliography}
+
+\clearpage
+\section{Integer data}\label{app:data}
+The indices in each column specify the order of coefficients. Signs
+are part of the data. The two lists correspond to \pin{D\_WEIGHTS}
+and \pin{P\_DERIVATIVE} in the companion.
+\input{data.tex}
+\end{document}

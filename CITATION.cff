@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the preprint and the version of the Lean proof you used."
+title: "A Lean proof of two distance bounds for exact qubit codes"
+authors:
+  - family-names: "Capello"
+    given-names: "Javier"
+version: "1.0.0"
+date-released: 2026-12-27
+repository-code: "https://github.com/MajesticMug/qubit-distance-lean"
+url: "https://github.com/MajesticMug/qubit-distance-lean/releases/tag/v1.0.0"
+keywords:
+  - "quantum error correction"
+  - "Lean"
+  - "quantum codes"
